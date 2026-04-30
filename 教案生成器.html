@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>教案设计智能助手</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --primary: #6C5CE7;
+    --primary-light: #A29BFE;
+    --primary-dark: #5A4BD1;
+    --primary-bg: rgba(108,92,231,0.06);
+    --secondary: #0984E3;
+    --secondary-light: #74B9FF;
+    --accent: #00CEC9;
+    --bg: #F0F2F8;
+    --card: #FFFFFF;
+    --text: #1A1D2E;
+    --text-secondary: #4A5068;
+    --text-light: #8B92A8;
+    --border: #E4E7F0;
+    --success: #00B894;
+    --warning: #FDCB6E;
+    --danger: #E17055;
+    --shadow-sm: 0 2px 8px rgba(108,92,231,0.06);
+    --shadow: 0 4px 20px rgba(108,92,231,0.08);
+    --shadow-lg: 0 8px 40px rgba(108,92,231,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== Header ========== */
+  .header {
+    background: linear-gradient(135deg, #6C5CE7 0%, #0984E3 50%, #00CEC9 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 8s ease infinite;
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header-logo {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .header-subtitle {
+    font-size: 11px;
+    opacity: 0.8;
+    font-weight: 400;
+  }
+  .header-actions { display: flex; gap: 8px; }
+  .btn-icon {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.25); }
+  .btn-icon:active { transform: scale(0.92); }
+
+  /* ========== Main Layout ========== */
+  .main-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 16px;
+    min-height: calc(100vh - 72px);
+  }
+
+  /* ========== Card ========== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+    border: 1px solid rgba(228,231,240,0.6);
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--primary);
+  }
+  .card-header-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(9,132,227,0.1));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--primary);
+  }
+  .card-body { padding: 16px; }
+
+  /* ========== Form ========== */
+  .form-group { margin-bottom: 14px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .form-group label i { color: var(--primary-light); font-size: 13px; }
+  .form-group label .required { color: var(--danger); }
+
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    transition: all 0.2s;
+    outline: none;
+    font-family: inherit;
+  }
+  .form-control:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(108,92,231,0.08);
+    background: white;
+  }
+  .form-control::placeholder { color: #B8BDD0; }
+
+  select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238B92A8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  textarea.form-control { resize: vertical; min-height: 72px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* ========== Checkbox Chips ========== */
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.25s;
+    user-select: none;
+    background: white;
+  }
+  .checkbox-item:active { transform: scale(0.96); }
+  .checkbox-item input { display: none; }
+  .checkbox-item.checked {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 3px 12px rgba(108,92,231,0.3);
+  }
+  .checkbox-item .chip-icon {
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .checkbox-item.checked .chip-icon { opacity: 1; }
+
+  /* ========== Generate Button ========== */
+  .btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(108,92,231,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-generate::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transition: left 0.5s;
+  }
+  .btn-generate:hover::before { left: 100%; }
+  .btn-generate:active { transform: scale(0.98); }
+  .btn-generate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-generate .spinner {
+    display: none;
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .btn-generate.loading .spinner { display: block; }
+  .btn-generate.loading .btn-text { display: none; }
+  .btn-generate.loading .btn-loading-text { display: inline; }
+  .btn-loading-text { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ========== Preview Panel ========== */
+  .preview-panel { display: flex; flex-direction: column; }
+  .preview-toolbar {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FAFBFE;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preview-tabs { display: flex; gap: 4px; }
+  .preview-tab {
+    padding: 7px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-light);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+  .preview-tab:active { transform: scale(0.96); }
+  .preview-tab.active {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    box-shadow: 0 2px 10px rgba(108,92,231,0.3);
+  }
+  .preview-actions { display: flex; gap: 6px; }
+  .btn-action {
+    padding: 7px 12px;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .btn-action:active { transform: scale(0.96); }
+  .btn-action:hover { border-color: var(--primary-light); color: var(--primary); }
+
+  .preview-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    min-height: 500px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ========== Empty State ========== */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 350px;
+    color: var(--text-light);
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .empty-icon {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, rgba(108,92,231,0.08), rgba(9,132,227,0.08));
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    color: var(--primary-light);
+    margin-bottom: 16px;
+  }
+  .empty-state h3 { font-size: 17px; color: var(--text); margin-bottom: 6px; font-weight: 600; }
+  .empty-state p { font-size: 13px; max-width: 280px; line-height: 1.7; }
+
+  /* ========== Streaming Indicator ========== */
+  .streaming-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, rgba(108,92,231,0.1), rgba(9,132,227,0.1));
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .streaming-dot {
+    width: 6px; height: 6px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .streaming-dot:nth-child(2) { animation-delay: 0.2s; }
+  .streaming-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* ========== Markdown Rendered Content ========== */
+  .rendered-content { max-width: 100%; }
+  .rendered-content h1 {
+    font-size: 22px;
+    color: var(--primary-dark);
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(to right, var(--primary), var(--secondary)) 1;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+  .rendered-content h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin-top: 24px;
+    margin-bottom: 12px;
+    padding-left: 12px;
+    border-left: 4px solid var(--primary);
+    line-height: 1.4;
+  }
+  .rendered-content h3 {
+    font-size: 16px;
+    color: var(--secondary);
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+  .rendered-content h4 {
+    font-size: 14px;
+    color: var(--text);
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+  .rendered-content p { margin-bottom: 10px; line-height: 1.8; }
+  .rendered-content ul, .rendered-content ol {
+    margin: 8px 0;
+    padding-left: 22px;
+  }
+  .rendered-content li { margin-bottom: 5px; line-height: 1.7; }
+  .rendered-content strong { color: var(--primary-dark); }
+  .rendered-content hr {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 20px 0;
+  }
+  .rendered-content blockquote {
+    border-left: 4px solid var(--primary-light);
+    background: var(--primary-bg);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text-secondary);
+  }
+  .rendered-content code {
+    background: var(--primary-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--primary-dark);
+  }
+  .rendered-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rendered-content th, .rendered-content td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .rendered-content th {
+    background: linear-gradient(135deg, rgba(108,92,231,0.06), rgba(9,132,227,0.06));
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+
+  /* ========== Prompt Preview ========== */
+  .prompt-preview {
+    background: #1A1B2E;
+    color: #CDD6F4;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-family: "SF Mono", "JetBrains Mono", "Fira Code", "Consolas", monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 600px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ========== Toast ========== */
+  .toast-container {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: calc(100% - 32px);
+    max-width: 400px;
+  }
+  .toast {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    color: white;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    animation: toastIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-weight: 500;
+  }
+  .toast.success { background: linear-gradient(135deg, #00B894, #00CEC9); }
+  .toast.error { background: linear-gradient(135deg, #E17055, #D63031); }
+  .toast.info { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+  @keyframes toastIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* ========== Scrollbar ========== */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--primary-light); }
+
+  /* ========== Responsive: Mobile First ========== */
+  @media (max-width: 860px) {
+    .main-container {
+      grid-template-columns: 1fr;
+      padding: 12px;
+      gap: 12px;
+    }
+    .form-row { grid-template-columns: 1fr; }
+    .header h1 { font-size: 16px; }
+    .header-logo { width: 36px; height: 36px; font-size: 17px; }
+    .preview-content { padding: 16px; min-height: 400px; }
+    .preview-toolbar { padding: 8px 12px; }
+    .preview-tab { padding: 6px 10px; font-size: 12px; }
+    .btn-action { padding: 6px 10px; font-size: 11px; }
+    .btn-action .btn-label { display: none; }
+    .card-body { padding: 14px; }
+  }
+
+  @media (max-width: 380px) {
+    .header-inner { padding: 12px 14px; }
+    .main-container { padding: 10px; }
+    .checkbox-item { padding: 6px 12px; font-size: 12px; }
+  }
+
+  /* ========== Print Styles ========== */
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .header, .left-panel, .preview-toolbar, .toast-container, .streaming-indicator { display: none !important; }
+    .main-container {
+      grid-template-columns: 1fr;
+      padding: 0;
+      max-width: 100%;
+    }
+    .card { box-shadow: none; border: none; }
+    .preview-content { padding: 0; overflow: visible; }
+    .rendered-content { max-width: 100%; }
+    .rendered-content h1 { font-size: 18pt; page-break-after: avoid; }
+    .rendered-content h2 { font-size: 15pt; page-break-after: avoid; }
+    .rendered-content h3 { font-size: 13pt; page-break-after: avoid; }
+    .rendered-content h2 { page-break-before: auto; }
+    table { page-break-inside: avoid; }
+    blockquote { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-logo"><i class="fas fa-chalkboard-teacher"></i></div>
+      <div>
+        <h1>教案设计智能助手</h1>
+        <div class="header-subtitle">Mock 模式 · 演示预览</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="resetForm()" title="重置"><i class="fas fa-redo-alt"></i></button>
+      <button class="btn-icon" onclick="printPreview()" title="打印"><i class="fas fa-print"></i></button>
+    </div>
+  </div>
+</header>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Main -->
+<div class="main-container">
+  <!-- Left Panel: Form -->
+  <div class="left-panel" style="display:flex;flex-direction:column;gap:12px;">
+
+    <!-- Basic Info -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon"><i class="fas fa-book-open"></i></div>
+        基本信息
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-graduation-cap"></i> 年级 <span class="required">*</span></label>
+            <select class="form-control" id="grade">
+              <option value="">请选择年级</option>
+              <option>一年级</option><option>二年级</option><option>三年级</option><option>四年级</option><option>五年级</option><option>六年级</option>
+              <option>初一</option><option>初二</option><option>初三</option>
+              <option>高一</option><option>高二</option><option>高三</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-book"></i> 科目 <span class="required">*</span></label>
+            <select class="form-control" id="subject">
+              <option value="">请选择科目</option>
+              <option>语文</option><option>数学</option><option>英语</option><option>物理</option><option>化学</option><option>生物</option><option>历史</option><option>地理</option><option>政治</option><option>科学</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-atlas"></i> 教材版本 <span class="required">*</span></label>
+          <select class="form-control" id="textbook">
+            <option value="">请选择教材版本</option>
+            <option>人教版</option><option>北师大版</option><option>苏教版</option><option>沪教版</option><option>冀教版</option><option>浙教版</option><option>外研版</option><option>其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-file-alt"></i> 教学内容 <span class="required">*</span></label>
+          <textarea class="form-control" id="topic" placeholder="如：《田忌赛马》、二次函数的图像与性质" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teaching Config -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon"><i class="fas fa-sliders-h"></i></div>
+        教学配置
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-users"></i> 学生基础 <span class="required">*</span></label>
+            <select class="form-control" id="studentLevel" onchange="autoSetHours()">
+              <option value="">请选择</option>
+              <option value="成长班">成长班（基础）</option>
+              <option value="培优班">培优班（标准）</option>
+              <option value="创新班">创新班（拓展）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-clock"></i> 课时数 <span class="required">*</span></label>
+            <select class="form-control" id="hours">
+              <option value="">请选择</option>
+              <option value="2">2课时（120分钟）</option>
+              <option value="3">3课时（180分钟）</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-bullseye"></i> 教学目标侧重 <span class="required">*</span></label>
+          <select class="form-control" id="goalFocus">
+            <option value="">请选择</option>
+            <option value="知识掌握">知识掌握</option>
+            <option value="能力培养">能力培养</option>
+            <option value="综合素养">综合素养</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-file-export"></i> 输出类型 <span class="required">*</span></label>
+          <div class="checkbox-group" id="outputTypes">
+            <label class="checkbox-item checked" data-value="教师教案">
+              <input type="checkbox" checked>
+              <i class="fas fa-chalkboard chip-icon"></i> 教师教案
+            </label>
+            <label class="checkbox-item" data-value="学生讲义">
+              <input type="checkbox">
+              <i class="fas fa-sticky-note chip-icon"></i> 学生讲义
+            </label>
+            <label class="checkbox-item" data-value="课后练习">
+              <input type="checkbox">
+              <i class="fas fa-pencil-alt chip-icon"></i> 课后练习
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="btn-generate" id="btnGenerate" onclick="generateLessonPlan()">
+      <span class="spinner"></span>
+      <span class="btn-text"><i class="fas fa-magic"></i> 生成教案</span>
+      <span class="btn-loading-text"><i class="fas fa-circle-notch fa-spin"></i> AI 正在创作中...</span>
+    </button>
+  </div>
+
+  <!-- Right Panel: Preview -->
+  <div class="card preview-panel">
+    <div class="preview-toolbar">
+      <div class="preview-tabs">
+        <button class="preview-tab active" data-tab="preview" onclick="switchTab('preview', this)">
+          <i class="fas fa-eye"></i> 教案预览
+        </button>
+        <button class="preview-tab" data-tab="prompt" onclick="switchTab('prompt', this)">
+          <i class="fas fa-code"></i> Prompt
+        </button>
+      </div>
+      <div class="preview-actions">
+        <button class="btn-action" onclick="copyContent()"><i class="fas fa-copy"></i> <span class="btn-label">复制</span></button>
+        <button class="btn-action" onclick="printPreview()"><i class="fas fa-print"></i> <span class="btn-label">打印</span></button>
+      </div>
+    </div>
+    <div class="preview-content" id="previewContent">
+      <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-lightbulb"></i></div>
+        <h3>开始设计您的教案</h3>
+        <p>填写左侧表单，配置扣子 Bot，点击"生成教案"即可获得专业的教学设计方案</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== State ====================
+let currentTab = 'preview';
+let generatedMarkdown = '';
+let generatedPrompt = '';
+let isStreaming = false;
+let mockTimer = null;
+
+// ==================== Checkbox ====================
+document.querySelectorAll('.checkbox-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const cb = item.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    item.classList.toggle('checked', cb.checked);
+  });
+});
+
+function getOutputTypes() {
+  return Array.from(document.querySelectorAll('#outputTypes .checkbox-item.checked'))
+    .map(el => el.dataset.value);
+}
+
+// ==================== Auto Set Hours ====================
+function autoSetHours() {
+  const level = document.getElementById('studentLevel').value;
+  const hoursSelect = document.getElementById('hours');
+  if (level === '创新班') hoursSelect.value = '3';
+  else if (level === '成长班' || level === '培优班') hoursSelect.value = '2';
+}
+
+// ==================== Tab Switch ====================
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.preview-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  const container = document.getElementById('previewContent');
+  if (currentTab === 'prompt') {
+    if (generatedPrompt) {
+      container.innerHTML = `<div class="prompt-preview">${escapeHtml(generatedPrompt)}</div>`;
+    } else {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-terminal"></i></div><h3>Prompt 预览</h3><p>填写表单后可在此查看生成的完整 Prompt</p></div>`;
+    }
+  } else {
+    if (generatedMarkdown) {
+      container.innerHTML = `<div class="rendered-content">${marked.parse(generatedMarkdown)}</div>`;
+    } else {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-lightbulb"></i></div><h3>开始设计您的教案</h3><p>填写左侧表单，点击"生成教案"即可预览 Mock 教案数据</p></div>`;
+    }
+  }
+}
+
+// ==================== Build Prompt ====================
+function buildPrompt() {
+  const grade = document.getElementById('grade').value;
+  const subject = document.getElementById('subject').value;
+  const textbook = document.getElementById('textbook').value;
+  const topic = document.getElementById('topic').value.trim();
+  const hours = document.getElementById('hours').value;
+  const studentLevel = document.getElementById('studentLevel').value;
+  const goalFocus = document.getElementById('goalFocus').value;
+  const outputTypes = getOutputTypes();
+
+  const input = JSON.stringify({
+    年级: grade, 教材版本: textbook, 科目: subject,
+    教学内容: topic, 课时数: parseInt(hours),
+    学生基础: studentLevel, 教学目标侧重: goalFocus, 输出类型: outputTypes
+  }, null, 2);
+
+  const prompt = `你是一个专业的教案设计助手，服务于教培机构教师，能够根据教学需求快速生成规范、专业、可落地的教学设计方案。
+
+## 核心能力
+- 深刻理解各学科课程标准与核心素养要求
+- 熟练运用多元化教学方法（探究式、项目式、情境式等）
+- 精准把握不同学段学生的认知特点与学习规律
+- 善于设计分层任务，满足差异化教学需求
+
+## 输入参数
+${input}
+
+## 处理流程要求
+
+### 第一步：学情分析
+1. 前置知识梳理：学生已掌握哪些相关知识点
+2. 困难点预判：本课可能遇到的学习障碍
+3. 突破策略设计：如何化解困难、搭建学习支架
+
+### 第二步：教学目标设定
+根据"${goalFocus}"侧重，设定三维目标：
+- 知识与技能目标（2-3条）：明确、可量化、与课标对应
+- 过程与方法目标（1-2条）：学习方法培养、思维能力提升
+- 情感态度与价值观目标（1条）：学科情感渗透、人文素养培育
+
+### 第三步：教学活动设计
+单课时结构（60分钟）：
+- 导入环节（3-5分钟）：情境创设、激发兴趣
+- 新知讲授（20-25分钟）：知识点讲解、方法指导
+- 练习巩固（15-20分钟）：分层练习、即时反馈
+- 拓展延伸（8-10分钟）：知识应用、思维拓展
+- 课堂小结（3-5分钟）：要点回顾、情感升华
+
+多课时结构：
+- 第一课时：新知导入、初步理解
+- 第二课时：深化理解、练习巩固
+- 第三课时：综合应用、拓展提升
+
+### 第四步：差异化设计
+当前为"${studentLevel}"（${hours}课时）：
+${studentLevel === '成长班' ? '- 注重知识理解、反复练习、逐步突破\n- 夯实基础概念，确保核心知识点掌握\n- 提供更多练习机会和详细讲解' : ''}
+${studentLevel === '培优班' ? '- 注重基础夯实、方法训练、能力提升\n- 在掌握基础的前提下，培养解题思维\n- 适当增加综合性题目训练' : ''}
+${studentLevel === '创新班' ? '- 注重深度拓展、思维挑战、创新应用\n- 在扎实基础之上，强化思维拓展与创新应用\n- 增加竞赛题型和跨学科融合内容' : ''}
+
+每课时提供：基础任务（全员必做）、提高任务（中上学生选做）、拓展任务（优秀学生挑战）
+
+### 第五步：配套输出
+需要生成：${outputTypes.join('、')}
+
+${outputTypes.includes('教师教案') ? `
+**教师教案**要求包含：
+- 完整教学设计（含每个环节的设计意图、活动内容、预设学生反应、教师引导语）
+- 板书设计
+- 教学反思要点
+- 课堂管理建议
+- 家长沟通要点
+- 教学资源推荐` : ''}
+
+${outputTypes.includes('学生讲义') ? `
+**学生讲义**要求包含：
+- 学习目标
+- 知识要点提炼
+- 课堂笔记框架
+- 典型例题分析（含解析）
+- 学习方法小贴士` : ''}
+
+${outputTypes.includes('课后练习') ? `
+**课后练习**要求包含：
+- 基础题（60%）
+- 提高题（30%）
+- 拓展题（10%）
+- 参考答案与解析` : ''}
+
+## 质量要求
+1. 目标明确：三维目标清晰、可量化、可检测
+2. 环节完整：导入、讲授、练习、小结、作业五大环节齐全
+3. 活动具体：每个环节有具体活动内容、时间分配、教师话术
+4. 分层清晰：基础/提高/拓展三层任务明确
+5. 可操作性强：教师可直接使用，无需大幅修改
+6. 学情匹配：根据${studentLevel}学生基础调整难度和进度
+7. 资源配套：提供必要的教具、素材、拓展资源建议
+
+请直接生成完整的教案内容，使用 Markdown 格式输出。${outputTypes.length > 1 ? '不同文档之间请用分隔线（---）隔开，并标注文档标题。' : ''}`;
+
+  return prompt;
+}
+
+// ==================== Mock Data Generator ====================
+function generateMockContent(grade, subject, textbook, topic, hours, studentLevel, goalFocus, outputTypes) {
+  const levelDesc = {
+    '成长班': '注重知识理解、反复练习、逐步突破，夯实基础概念',
+    '培优班': '注重基础夯实、方法训练、能力提升，培养解题思维',
+    '创新班': '注重深度拓展、思维挑战、创新应用，强化跨学科融合'
+  };
+  const totalMin = parseInt(hours) * 60;
+  const perSession = 60;
+
+  let sections = [];
+
+  // 教师教案
+  if (outputTypes.includes('教师教案')) {
+    let md = `# 《${topic}》教学设计\n\n`;
+    md += `## 基本信息\n`;
+    md += `- **年级**：${grade}\n`;
+    md += `- **科目**：${subject}\n`;
+    md += `- **教材版本**：${textbook}\n`;
+    md += `- **课时**：${hours}课时（共${totalMin}分钟）\n`;
+    md += `- **学生基础**：${studentLevel}\n`;
+    md += `- **目标侧重**：${goalFocus}\n\n`;
+
+    md += `## 一、学情分析\n\n`;
+    md += `### 1. 前置知识\n`;
+    md += `${grade}学生已掌握${subject}学科的基础知识体系，具备基本的${subject}学习能力和思维方法。对于本课"${topic}"相关内容，学生已有初步的认知框架。\n\n`;
+    md += `### 2. 学习困难点\n`;
+    md += `- ${topic}的核心概念较为抽象，学生理解存在一定困难\n`;
+    md += `- 知识点之间的逻辑关联需要系统梳理\n`;
+    md += `- ${studentLevel === '成长班' ? '部分学生对基础概念掌握不够牢固，容易产生畏难情绪' : studentLevel === '培优班' ? '学生在知识迁移和综合运用方面需要进一步训练' : '学生需要挑战更高层次的思维，从"学会"走向"会学"'}\n\n`;
+    md += `### 3. 突破策略\n`;
+    md += `- 通过情境创设，将抽象概念具体化、生活化\n`;
+    md += `- 搭建知识框架图，帮助学生建立系统认知\n`;
+    md += `- ${levelDesc[studentLevel]}\n\n`;
+
+    md += `## 二、教学目标\n\n`;
+    md += `### 知识与技能目标\n`;
+    md += `1. 理解并掌握${topic}的核心概念和基本原理\n`;
+    md += `2. 能够运用所学知识解决相关问题，正确率达80%以上\n`;
+    md += `3. 了解${topic}在实际生活中的应用场景\n\n`;
+    md += `### 过程与方法目标\n`;
+    md += `1. 通过${goalFocus === '知识掌握' ? '自主探究与合作学习' : goalFocus === '能力培养' ? '问题驱动与案例分析' : '项目式学习与跨学科整合'}，培养${goalFocus === '知识掌握' ? '知识建构能力' : goalFocus === '能力培养' ? '批判性思维和问题解决能力' : '综合实践能力和创新素养'}\n`;
+    md += `2. 学会运用思维导图、知识卡片等工具进行知识整理\n\n`;
+    md += `### 情感态度与价值观目标\n`;
+    md += `1. 激发对${subject}学科的学习兴趣，培养科学探究精神\n\n`;
+
+    md += `## 三、教学重难点\n`;
+    md += `- **教学重点**：${topic}的核心知识点与方法\n`;
+    md += `- **教学难点**：知识的灵活运用与迁移拓展\n\n`;
+
+    md += `## 四、教学准备\n`;
+    md += `- **教师准备**：多媒体课件、教学视频、课堂练习题、思维导图模板\n`;
+    md += `- **学生准备**：预习教材相关内容，准备笔记本和文具\n\n`;
+
+    // 课时教学过程
+    for (let i = 1; i <= parseInt(hours); i++) {
+      md += `## 五、教学过程\n\n`;
+      md += `### 第${i}课时（${perSession}分钟）\n\n`;
+
+      if (i === 1) {
+        md += `#### 环节一：导入新课（5分钟）\n`;
+        md += `**设计意图**：通过贴近学生生活的情境引入，激发学习兴趣和探究欲望\n\n`;
+        md += `**活动内容**：\n`;
+        md += `教师展示与"${topic}"相关的趣味情境（图片/视频/故事），引导学生观察并思考：这个现象背后蕴含了什么${subject}知识？\n\n`;
+        md += `**预设学生反应**：\n`;
+        md += `学生表现出好奇心，积极讨论，部分学生可能提出自己的猜测和想法。\n\n`;
+        md += `**教师引导语**：\n`;
+        md += `> "同学们，你们有没有想过，为什么会出现这样的现象呢？今天我们就一起来揭开${topic}的奥秘！"\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节二：新知探究（25分钟）\n`;
+        md += `**设计意图**：引导学生主动建构知识，培养${goalFocus}能力\n\n`;
+        md += `**活动内容**：\n`;
+        md += `1. **概念讲解**（10分钟）：教师结合课件，系统讲解${topic}的核心概念\n`;
+        md += `2. **例题分析**（10分钟）：通过2-3个典型例题，演示分析思路和解题方法\n`;
+        md += `3. **互动问答**（5分钟）：师生互动，检验理解程度，及时纠偏\n\n`;
+        md += `**预设学生反应**：\n`;
+        md += `${studentLevel === '成长班' ? '部分学生在概念理解环节可能出现困惑，需要教师反复强调和举例说明' : studentLevel === '培优班' ? '大部分学生能跟上节奏，少数学生需要额外引导' : '学生思维活跃，可能提出超出预设的深度问题'}\n\n`;
+        md += `**教师引导语**：\n`;
+        md += `> "请大家注意观察这个关键步骤，想一想为什么要这样做？有没有其他方法？"\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节三：分层练习（20分钟）\n`;
+        md += `**基础任务**（必做）：\n`;
+        md += `- 完成教材P__练习题1-3，巩固核心概念\n`;
+        md += `- 完成课堂练习单A组（基础题5道）\n\n`;
+        md += `**提高任务**（选做）：\n`;
+        md += `- 完成课堂练习单B组（提高题3道）\n`;
+        md += `- 尝试用不同方法解决同一问题\n\n`;
+        md += `**拓展任务**（挑战）：\n`;
+        md += `- 思考开放性问题：如何将本课知识应用到实际生活中？\n`;
+        md += `${studentLevel === '创新班' ? '- 尝试设计一个与${topic}相关的探究方案' : ''}\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节四：课堂小结（5分钟）\n`;
+        md += `教师引导学生回顾本节课的核心知识点：\n`;
+        md += `1. ${topic}的核心概念是什么？\n`;
+        md += `2. 解决问题的关键方法有哪些？\n`;
+        md += `3. 还有哪些疑问需要进一步探讨？\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节五：作业布置\n`;
+        md += `**必做作业**：完成课后练习题（基础巩固）\n`;
+        md += `**选做作业**：预习下一课时内容，尝试完成拓展思考题\n\n`;
+      } else if (i === 2) {
+        md += `#### 环节一：复习导入（5分钟）\n`;
+        md += `**设计意图**：温故知新，建立新旧知识的联系\n\n`;
+        md += `**活动内容**：\n`;
+        md += `通过快速问答和思维导图回顾，检查上节课知识掌握情况，自然过渡到本节深化内容。\n\n`;
+        md += `**教师引导语**：\n`;
+        md += `> "上节课我们学习了${topic}的基础知识，今天我们要在这个基础上，进一步深入探究它的应用方法。"\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节二：深化探究（25分钟）\n`;
+        md += `**设计意图**：在掌握基础的前提下，深化理解，培养综合运用能力\n\n`;
+        md += `**活动内容**：\n`;
+        md += `1. **知识拓展**（10分钟）：讲解${topic}的进阶内容和应用技巧\n`;
+        md += `2. **方法训练**（10分钟）：通过综合题型训练，提升解题能力\n`;
+        md += `3. **小组讨论**（5分钟）：分组讨论典型问题，分享解题思路\n\n`;
+        md += `**预设学生反应**：\n`;
+        md += `学生开始尝试独立分析问题，${studentLevel === '成长班' ? '部分学生需要教师提供更多脚手架支持' : '大部分学生能积极参与讨论并提出自己的见解'}\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节三：分层练习（20分钟）\n`;
+        md += `**基础任务**（必做）：\n`;
+        md += `- 完成课堂练习单C组（综合基础题5道）\n`;
+        md += `- 纠正上节课作业中的错误\n\n`;
+        md += `**提高任务**（选做）：\n`;
+        md += `- 完成课堂练习单D组（综合提高题3道）\n`;
+        md += `- 尝试总结解题规律和方法模板\n\n`;
+        md += `**拓展任务**（挑战）：\n`;
+        md += `- 完成一道跨知识点综合题\n`;
+        md += `${studentLevel !== '成长班' ? '- 尝试自编一道与${topic}相关的题目' : ''}\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节四：课堂小结（5分钟）\n`;
+        md += `引导学生总结本节课的收获：\n`;
+        md += `1. 今天学到了哪些新方法？\n`;
+        md += `2. 与上节课的知识有什么联系？\n`;
+        md += `3. 还有哪些地方需要加强练习？\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节五：作业布置\n`;
+        md += `**必做作业**：完成课后综合练习（巩固提升）\n`;
+        md += `**选做作业**：整理两节课的思维导图和错题本\n\n`;
+      } else {
+        md += `#### 环节一：综合导入（5分钟）\n`;
+        md += `**设计意图**：以挑战性问题引入，激发学生的高阶思维\n\n`;
+        md += `**活动内容**：\n`;
+        md += `展示一个需要综合运用前两课时知识的实际问题，引导学生思考解决方案。\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节二：综合应用（25分钟）\n`;
+        md += `**设计意图**：培养学生综合运用知识解决复杂问题的能力\n\n`;
+        md += `**活动内容**：\n`;
+        md += `1. **案例分析**（10分钟）：分析${topic}在实际场景中的综合应用案例\n`;
+        md += `2. **项目实践**（10分钟）：小组合作完成一个小型探究项目\n`;
+        md += `3. **成果展示**（5分钟）：各组展示探究成果，师生点评\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节三：分层练习（20分钟）\n`;
+        md += `**基础任务**（必做）：\n`;
+        md += `- 完成综合检测题（涵盖全部知识点）\n\n`;
+        md += `**提高任务**（选做）：\n`;
+        md += `- 完成竞赛类题型训练\n`;
+        md += `- 撰写${topic}学习心得\n\n`;
+        md += `**拓展任务**（挑战）：\n`;
+        md += `- 设计一个跨学科融合探究方案\n`;
+        md += `- 完成开放性研究课题\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节四：课堂小结（5分钟）\n`;
+        md += `总结${hours}课时的学习成果，展望后续学习方向。\n\n`;
+        md += `---\n\n`;
+
+        md += `#### 环节五：作业布置\n`;
+        md += `**必做作业**：完成单元自测题\n`;
+        md += `**选做作业**：完成拓展研究性学习任务\n\n`;
+      }
+    }
+
+    md += `## 六、板书设计\n\n`;
+    md += `**主板书**（居中）：\n`;
+    md += `\`\`\`\n`;
+    md += `        《${topic}》\n`;
+    md += `    ┌─────────────────┐\n`;
+    md += `    │   核心概念       │\n`;
+    md += `    ├─────────────────┤\n`;
+    md += `    │   关键方法       │\n`;
+    md += `    ├─────────────────┤\n`;
+    md += `    │   应用技巧       │\n`;
+    md += `    └─────────────────┘\n`;
+    md += `\`\`\`\n\n`;
+    md += `**副板书**（右侧）：\n`;
+    md += `- 学生易错点记录\n`;
+    md += `- 补充例题\n`;
+    md += `- 课堂生成性问题\n\n`;
+
+    md += `## 七、教学反思要点\n`;
+    md += `- **课堂生成点**：关注学生在讨论中提出的独特见解和创新想法\n`;
+    md += `- **调整建议**：根据${studentLevel}学生的实际掌握情况，灵活调整后续教学节奏\n`;
+    md += `- **改进方向**：优化分层任务设计，提高课堂互动效率\n\n`;
+
+    md += `## 八、家长沟通要点\n`;
+    md += `- **本课学习内容**：${topic}的核心知识和方法\n`;
+    md += `- **家庭辅导建议**：关注孩子的错题整理，鼓励用所学知识解释生活现象\n`;
+    md += `- **关注事项**：${studentLevel === '成长班' ? '请多鼓励孩子，帮助建立学习信心' : studentLevel === '培优班' ? '可适当增加课外拓展练习' : '支持孩子参加学科竞赛和探究活动'}\n\n`;
+
+    md += `## 九、教学资源推荐\n`;
+    md += `- **配套课件**：${textbook}${grade}${subject}教学课件\n`;
+    md += `- **拓展阅读**：与${topic}相关的科普文章和课外读物\n`;
+    md += `- **多媒体资源**：教学视频、动画演示、在线互动练习\n`;
+
+    sections.push(md);
+  }
+
+  // 学生讲义
+  if (outputTypes.includes('学生讲义')) {
+    let md = `\n\n---\n\n# 《${topic}》学习讲义\n\n`;
+    md += `## 学习目标\n`;
+    md += `1. 理解${topic}的核心概念和基本原理\n`;
+    md += `2. 掌握${topic}的关键分析方法和解题技巧\n`;
+    md += `3. 能够运用所学知识解决实际问题\n\n`;
+
+    md += `## 知识要点\n\n`;
+    md += `### 要点一：核心概念\n`;
+    md += `${topic}的基本定义、特征和分类。需要重点理解的核心术语和关键公式。\n\n`;
+    md += `> 💡 **记忆技巧**：可以用口诀或联想记忆法帮助记忆核心概念。\n\n`;
+    md += `### 要点二：分析方法\n`;
+    md += `解决${topic}相关问题的基本思路和常用方法。包括：\n`;
+    md += `- 方法一：概念分析法——从定义出发，逐步推导\n`;
+    md += `- 方法二：举例验证法——通过具体例子验证结论\n`;
+    md += `- 方法三：对比分析法——比较不同情况的异同\n\n`;
+    md += `### 要点三：常见易错点\n`;
+    md += `- 混淆相似概念\n`;
+    md += `- 计算过程中的符号错误\n`;
+    md += `- 审题不仔细导致方向错误\n\n`;
+
+    md += `## 课堂笔记区\n\n`;
+    md += `| 知识模块 | 要点记录 | 我的疑问 |\n`;
+    md += `|---------|---------|----------|\n`;
+    md += `| 概念理解 | | |\n`;
+    md += `| 方法技巧 | | |\n`;
+    md += `| 易错总结 | | |\n\n`;
+
+    md += `## 典型例题\n\n`;
+    md += `### 例题1（基础）\n`;
+    md += `**题目**：关于${topic}的基础应用题\n\n`;
+    md += `**解析**：\n`;
+    md += `第一步：审题，明确已知条件和求解目标\n`;
+    md += `第二步：回忆相关知识点，确定解题方向\n`;
+    md += `第三步：按照方法步骤进行解答\n`;
+    md += `第四步：检验答案的合理性\n\n`;
+
+    md += `### 例题2（提高）\n`;
+    md += `**题目**：关于${topic}的综合应用题\n\n`;
+    md += `**解析**：\n`;
+    md += `本题需要综合运用多个知识点，建议先画出分析框架图，再逐步求解。\n\n`;
+
+    md += `## 学习方法小贴士\n`;
+    md += `- 📖 **预习**：课前5分钟快速浏览教材，标记疑问点\n`;
+    md += `- ✏️ **笔记**：用思维导图整理知识结构，比线性笔记更高效\n`;
+    md += `- 🔁 **复习**：当天复习 > 一周后复习 > 考前复习（间隔重复法）\n`;
+    md += `- ❓ **提问**：不懂就问，不要积累问题\n`;
+
+    sections.push(md);
+  }
+
+  // 课后练习
+  if (outputTypes.includes('课后练习')) {
+    let md = `\n\n---\n\n# 《${topic}》课后练习\n\n`;
+    md += `## 基础巩固（必做题 · 60%）\n\n`;
+    md += `1. 请简述${topic}的核心概念及其主要特征。\n\n`;
+    md += `2. 根据所学知识，判断以下说法是否正确并说明理由：\n`;
+    md += `   - （1）说法A\n`;
+    md += `   - （2）说法B\n`;
+    md += `   - （3）说法C\n\n`;
+    md += `3. 运用${topic}的相关方法，解决以下基础问题：\n`;
+    md += `   - （1）题目一\n`;
+    md += `   - （2）题目二\n`;
+    md += `   - （3）题目三\n\n`;
+    md += `4. 填空题：\n`;
+    md += `   - （1）${topic}的三个关键要素是______、______、______。\n`;
+    md += `   - （2）在分析${topic}相关问题时，首先要______，然后______。\n\n`;
+    md += `5. 选择题：\n`;
+    md += `   - （1）下列关于${topic}的说法，正确的是（  ）\n`;
+    md += `   - （2）下列方法中，最适合解决${topic}问题的是（  ）\n\n`;
+
+    md += `## 能力提升（选做题 · 30%）\n\n`;
+    md += `1. 综合应用题：结合${topic}的多个知识点，分析并解决以下综合问题。\n\n`;
+    md += `2. 比较分析题：比较${topic}在不同情境下的应用差异，写出分析报告。\n\n`;
+    md += `3. 方法探究题：尝试用至少两种不同的方法解决同一道${topic}问题，比较各方法的优缺点。\n\n`;
+
+    md += `## 拓展挑战（挑战题 · 10%）\n\n`;
+    md += `1. 开放性探究：结合实际生活中的一个现象，运用${topic}的知识进行分析，撰写一篇200字左右的小论文。\n\n`;
+    md += `${studentLevel === '创新班' ? `2. 创新设计：设计一个与${topic}相关的探究实验方案，包括实验目的、步骤和预期结论。\n\n` : ''}`;
+
+    md += `## 参考答案与解析\n\n`;
+    md += `### 基础巩固\n\n`;
+    md += `1. **答**：${topic}的核心概念是……（此处为Mock数据，实际由AI生成完整答案）\n\n`;
+    md += `2. **答**：\n`;
+    md += `   - （1）正确。理由：……\n`;
+    md += `   - （2）错误。理由：……\n`;
+    md += `   - （3）正确。理由：……\n\n`;
+    md += `3. **答**：\n`;
+    md += `   - （1）解题过程：……\n`;
+    md += `   - （2）解题过程：……\n`;
+    md += `   - （3）解题过程：……\n\n`;
+    md += `4. **答**：（1）要素一、要素二、要素三（2）明确问题、制定方案\n\n`;
+    md += `5. **答**：（1）B（2）A\n\n`;
+
+    md += `### 能力提升\n\n`;
+    md += `1. **答**：综合分析思路……（此处为Mock数据）\n\n`;
+    md += `2. **答**：比较分析如下……（此处为Mock数据）\n\n`;
+    md += `3. **答**：方法一……方法二……优缺点比较……（此处为Mock数据）\n\n`;
+
+    if (studentLevel === '创新班') {
+      md += `### 拓展挑战\n\n`;
+      md += `1. **参考方向**：可从现象描述、知识分析、实际应用三个维度展开论述。\n\n`;
+      md += `2. **参考方案**：实验目的——验证${topic}的某一性质；实验步骤——……；预期结论——……\n\n`;
+    }
+
+    sections.push(md);
+  }
+
+  return sections.join('');
+}
+
+// ==================== Mock Streaming Generate ====================
+async function generateLessonPlan() {
+  const grade = document.getElementById('grade').value;
+  const subject = document.getElementById('subject').value;
+  const textbook = document.getElementById('textbook').value;
+  const topic = document.getElementById('topic').value.trim();
+  const hours = document.getElementById('hours').value;
+  const studentLevel = document.getElementById('studentLevel').value;
+  const goalFocus = document.getElementById('goalFocus').value;
+  const outputTypes = getOutputTypes();
+
+  if (!grade || !subject || !textbook || !topic || !hours || !studentLevel || !goalFocus) {
+    showToast('请填写所有必填项', 'error');
+    return;
+  }
+  if (outputTypes.length === 0) {
+    showToast('请至少选择一种输出类型', 'error');
+    return;
+  }
+
+  const prompt = buildPrompt();
+  generatedPrompt = prompt;
+
+  // Switch to preview tab
+  document.querySelector('.preview-tab[data-tab="preview"]').click();
+
+  const btn = document.getElementById('btnGenerate');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  isStreaming = true;
+  generatedMarkdown = '';
+
+  const container = document.getElementById('previewContent');
+  container.innerHTML = `
+    <div class="streaming-indicator">
+      <span class="streaming-dot"></span>
+      <span class="streaming-dot"></span>
+      <span class="streaming-dot"></span>
+      Mock 模式 · 模拟生成中...
+    </div>
+    <div class="rendered-content" id="streamContent"></div>`;
+
+  // Generate full mock content
+  const fullContent = generateMockContent(grade, subject, textbook, topic, hours, studentLevel, goalFocus, outputTypes);
+
+  // Simulate streaming: output chunk by chunk
+  const chunkSize = 8; // characters per tick
+  let index = 0;
+
+  await new Promise((resolve) => {
+    mockTimer = setInterval(() => {
+      if (index < fullContent.length) {
+        index = Math.min(index + chunkSize, fullContent.length);
+        const partial = fullContent.substring(0, index);
+        generatedMarkdown = partial;
+        updateStreamPreview(partial);
+      } else {
+        clearInterval(mockTimer);
+        mockTimer = null;
+        isStreaming = false;
+        generatedMarkdown = fullContent;
+        renderCurrentTab();
+        showToast('Mock 教案生成完成！', 'success');
+        resolve();
+      }
+    }, 16); // ~60fps for smooth streaming effect
+  });
+
+  btn.classList.remove('loading');
+  btn.disabled = false;
+}
+
+function updateStreamPreview(content) {
+  const streamEl = document.getElementById('streamContent');
+  if (streamEl) {
+    streamEl.innerHTML = marked.parse(content);
+    const previewPane = document.getElementById('previewContent');
+    previewPane.scrollTop = previewPane.scrollHeight;
+  }
+}
+
+// ==================== Copy ====================
+function copyContent() {
+  if (currentTab === 'prompt' && generatedPrompt) {
+    navigator.clipboard.writeText(generatedPrompt).then(() => showToast('Prompt 已复制', 'success'));
+  } else if (currentTab === 'preview' && generatedMarkdown) {
+    navigator.clipboard.writeText(generatedMarkdown).then(() => showToast('教案内容已复制', 'success'));
+  } else {
+    showToast('暂无内容可复制', 'info');
+  }
+}
+
+// ==================== Print ====================
+function printPreview() {
+  if (!generatedMarkdown) {
+    showToast('请先生成教案内容', 'info');
+    return;
+  }
+  document.querySelector('.preview-tab[data-tab="preview"]').click();
+  setTimeout(() => window.print(), 300);
+}
+
+// ==================== Reset ====================
+function resetForm() {
+  if (mockTimer) { clearInterval(mockTimer); mockTimer = null; }
+  isStreaming = false;
+  document.getElementById('grade').value = '';
+  document.getElementById('subject').value = '';
+  document.getElementById('textbook').value = '';
+  document.getElementById('topic').value = '';
+  document.getElementById('hours').value = '';
+  document.getElementById('studentLevel').value = '';
+  document.getElementById('goalFocus').value = '';
+
+  document.querySelectorAll('#outputTypes .checkbox-item').forEach((item, i) => {
+    const cb = item.querySelector('input[type="checkbox"]');
+    cb.checked = i === 0;
+    item.classList.toggle('checked', i === 0);
+  });
+
+  generatedMarkdown = '';
+  generatedPrompt = '';
+  renderCurrentTab();
+  showToast('已重置', 'info');
+}
+
+// ==================== Toast ====================
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: 'fa-check-circle', error: 'fa-times-circle', info: 'fa-info-circle' };
+  toast.innerHTML = `<i class="fas ${icons[type]}"></i> ${escapeHtml(msg)}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-20px)';
+    toast.style.transition = 'all 0.3s';
+  }, 2500);
+  setTimeout(() => toast.remove(), 2800);
+}
+
+// ==================== Utils ====================
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
